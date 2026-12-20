@@ -17,6 +17,7 @@ MODULES=(
   "clevo:08-clevo-backlight.sh:Clevo/Axioo keyboard backlight driver + kbdlight/kbdlightd (auto-detect HW)"
   "hotspot:09-hotspot-intel.sh:Intel Wi-Fi 5 GHz AP hotspot via patched iwlmvm (auto-detect Intel + Secure Boot)"
   "ai:10-ai-stack.sh:OmniRoute (127.0.0.1 + systemd), Hermes Agent, Claude Code config templates"
+  "mutter:11-mutter-primary-gpu.sh:Primary GPU mutter -> NVIDIA (hybrid laptop: output dGPU dapat refresh penuh)"
 )
 
 ONLY_LIST=""

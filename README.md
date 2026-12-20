@@ -33,6 +33,7 @@ OMNIROUTE_API_KEY=sk-... ./install.sh --only ai   # Setup OmniRoute + Hermes + C
 | `clevo` | `scripts/08-clevo-backlight.sh` | Clone & install [`clevo-backlight`](https://github.com/faridfirdaus-fred/clevo-backlight) (DKMS `tuxedo-keyboard`, `kbdlight`, `kbdlightd`); auto-detect hardware Clevo/Axioo |
 | `hotspot` | `scripts/09-hotspot-intel.sh` | Clone & install [`hotspot-linux`](https://github.com/faridfirdaus-fred/hotspot-linux) (patched `iwlmvm` LAR-disabled + `create_ap` + CLI `hotspot-on/off/setting/status`); auto-detect Intel Wi-Fi & Secure Boot |
 | `ai` | `scripts/10-ai-stack.sh` | OmniRoute loopback (`127.0.0.1:20128`) + `systemd --user` service + linger, Hermes Agent + konfigurasi routing via `hermes config set`, Claude Code `~/.claude/settings.json` template |
+| `mutter` | `scripts/11-mutter-primary-gpu.sh` | Tag udev `mutter-device-preferred-primary` di DRM card NVIDIA (auto-detect vendor/device) agar mutter merender di dGPU, bukan iGPU + copy lintas-GPU. Butuh logout/login |
 
 ## Detail Konfigurasi Utama
 
@@ -123,6 +124,20 @@ Langkah aktivasi sekali jalan di mesin baru:
    hermes doctor
    claude -p 'Reply with just OK' --model sonnet --max-turns 1 --no-session-persistence
    ```
+
+### 6. Primary GPU mutter di Laptop Hybrid (`scripts/11-mutter-primary-gpu.sh`)
+
+Di laptop hybrid Intel + NVIDIA, mutter memilih **iGPU (Intel)** sebagai GPU render utama karena ada panel internal. Output yang digerakkan dGPU (mis. monitor eksternal 240Hz) lalu menerima frame hasil copy lintas-GPU tiap frame — frame rate klien yang beranimasi mentok (~65 fps di monitor 240Hz, walau refresh panel sudah 240Hz).
+
+Solusi: tag udev `mutter-device-preferred-primary` di DRM card NVIDIA. Mutter 51+ membaca tag ini saat start dan memilih NVIDIA sebagai primary, sehingga output dGPU scanout langsung.
+
+- Rule ditulis otomatis ke `/etc/udev/rules.d/61-mutter-preferred-primary.rules` (vendor/device NVIDIA dideteksi dari `/sys/class/drm/card*/device`).
+- Setelah rule ditulis: `udevadm control --reload && udevadm trigger --subsystem-match=drm`, lalu **logout → login** (atau reboot).
+- Verifikasi:
+  ```bash
+  journalctl --user -b | grep 'selected primary'   # -> GPU /dev/dri/card0 selected primary given udev rule
+  ```
+- Efek terukur (Clevo hybrid, Dell SE2426HG 240Hz di DP-2 + panel internal 144Hz): frame clock Dell 65 → **240 fps**, panel internal **144 fps**.
 
 ## Daftar Aplikasi yang Terpasang
 
