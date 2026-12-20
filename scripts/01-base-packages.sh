@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 01-base-packages.sh — RPM Fusion, Flathub, DNF packages, Docker CE, Flatpak apps,
-# Brave, Zed, VS Code, pip user tools, and core system health services.
+# Zed, VS Code, pip user tools, and core system health services.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -147,13 +147,6 @@ log "Install Flatpak apps"
 for app in "${FLATPAK_PACKAGES[@]}"; do
   sudo flatpak install -y flathub "$app" || warn "Gagal install (flatpak): $app"
 done
-
-log "Install Brave browser (installer resmi)"
-if ! command -v brave-browser >/dev/null 2>&1; then
-  curl -fsS https://dl.brave.com/install.sh | sh || warn "Gagal install Brave"
-else
-  ok "Brave sudah terpasang."
-fi
 
 log "Install Zed IDE (installer resmi)"
 if ! command -v zed >/dev/null 2>&1 && [[ ! -x "$HOME/.local/bin/zed" ]]; then

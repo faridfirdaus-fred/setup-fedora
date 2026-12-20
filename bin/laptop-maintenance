@@ -112,7 +112,6 @@ show_status() {
   for p in \
     "$HOME/.local/share/Trash" \
     "$HOME/.npm" \
-    "$HOME/.cache/BraveSoftware" \
     "$HOME/.cache/mozilla" \
     "$HOME/.var/app" \
     "$HOME/.cache/libdnf5" \
@@ -348,30 +347,6 @@ PY
 }
 
 clean_browsers() {
-  local brave_running=0
-  pgrep -x brave >/dev/null 2>&1 && brave_running=1
-  local brave_days=0
-  if [[ "$brave_running" -eq 1 && "$AGGRESSIVE" -eq 0 ]]; then
-    brave_days=3
-  fi
-
-  local brave_base="$HOME/.cache/BraveSoftware/Brave-Browser"
-  if [[ -d "$brave_base" ]]; then
-    local found_brave=0
-    for prof in "$brave_base"/*; do
-      [[ -d "$prof" ]] || continue
-      for sub in "Cache" "Code Cache"; do
-        if [[ -d "$prof/$sub" ]]; then
-          found_brave=1
-          local note="Brave ($(basename "$prof")/$sub)"
-          [[ "$brave_days" -gt 0 ]] && note="$note [berjalan, >${brave_days}h]"
-          clean_dir_files "$prof/$sub" "$brave_days" "$note"
-        fi
-      done
-    done
-    [[ "$found_brave" -eq 0 ]] && log_line "  - Brave cache: tidak ada direktori cache"
-  fi
-
   local ff_running=0
   pgrep -x firefox >/dev/null 2>&1 && ff_running=1
   local ff_days=0

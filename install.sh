@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/common.sh"
 
 MODULES=(
-  "base:01-base-packages.sh:RPM Fusion, Flathub, DNF, Docker CE, Flatpak, Brave, VS Code, Zed, pip"
+  "base:01-base-packages.sh:RPM Fusion, Flathub, DNF, Docker CE, Flatpak, VS Code, Zed, pip"
   "nvidia:02-nvidia.sh:NVIDIA proprietary driver + CUDA (akmod-nvidia, auto-detect GPU)"
   "shell:03-shell-dev.sh:Zsh, Oh My Zsh + plugins, NVM + Node LTS, npm global CLIs"
   "audio:04-audio.sh:PipeWire hi-res 96 kHz audio config"

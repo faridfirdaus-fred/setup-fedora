@@ -62,7 +62,7 @@ gsettings set org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enable
 gsettings set org.gnome.desktop.peripherals.keyboard numlock-state true || true
 
 gsettings set org.gnome.shell favorite-apps \
-  "['brave-browser.desktop', 'com.discordapp.Discord.desktop', 'org.gnome.Nautilus.desktop', 'orca.desktop', 'org.gnome.Software.desktop', 'com.spotify.Client.desktop', 'org.gnome.Ptyxis.desktop']" \
+  "['com.discordapp.Discord.desktop', 'org.gnome.Nautilus.desktop', 'orca.desktop', 'org.gnome.Software.desktop', 'com.spotify.Client.desktop', 'org.gnome.Ptyxis.desktop']" \
   || true
 
 log "Konfigurasi GNOME custom keybindings (Terminal, Brightness-to-0, Keyboard Backlight)"

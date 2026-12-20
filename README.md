@@ -23,7 +23,7 @@ OMNIROUTE_API_KEY=sk-... ./install.sh --only ai   # Setup OmniRoute + Hermes + C
 
 | Modul | Script | Cakupan |
 |-------|--------|---------|
-| `base` | `scripts/01-base-packages.sh` | DNF upgrade, RPM Fusion (free + nonfree), Flathub, paket DNF inti, Docker CE, Flatpak apps, Brave, Zed, VS Code, pip user packages, `thermald`/`smartd`/`fstrim.timer` |
+| `base` | `scripts/01-base-packages.sh` | DNF upgrade, RPM Fusion (free + nonfree), Flathub, paket DNF inti, Docker CE, Flatpak apps, Zed, VS Code, pip user packages, `thermald`/`smartd`/`fstrim.timer` |
 | `nvidia` | `scripts/02-nvidia.sh` | Driver NVIDIA proprietary (`akmod-nvidia` + CUDA); otomatis skip jika GPU NVIDIA tidak terdeteksi |
 | `shell` | `scripts/03-shell-dev.sh` | Zsh (default shell), Oh My Zsh + `zsh-autosuggestions` & `zsh-syntax-highlighting`, NVM + Node LTS, npm global CLIs (`claude`, `codex`, `cline`, `omniroute`, `opencode-ai`, `9router`, `kilocode`, `codebuddy`, `ast-grep`, `nestjs`, `pnpm`, `repomix`), PATH `~/.local/bin` |
 | `audio` | `scripts/04-audio.sh` | PipeWire hi-res audio (`96 kHz` default, allowed `44.1–192 kHz`) di `~/.config/pipewire/pipewire.conf.d/10-hires.conf` |
@@ -75,7 +75,7 @@ sudo bash grub/mono-minimal/uninstall.sh
 
 Menjaga disk tetap bersih tanpa menyentuh file sensitif (misalnya `~/.cache/orca`, `mesa_shader_cache`, `fontconfig`):
 
-- **User timer** (`laptop-maintenance.timer`, Minggu 09:00): Trash >14 hari, cache browser (Brave/Firefox/Chromium), Flatpak user cache >7 hari, thumbnails, libdnf5/flatpak user cache, npm/pnpm/pip/uv cache, Podman rootless dangling images.
+- **User timer** (`laptop-maintenance.timer`, Minggu 09:00): Trash >14 hari, cache browser (Firefox/Chromium), Flatpak user cache >7 hari, thumbnails, libdnf5/flatpak user cache, npm/pnpm/pip/uv cache, Podman rootless dangling images.
 - **System timer** (`laptop-maintenance-system.timer`, Minggu 09:10): `dnf5 clean all`, `journalctl --vacuum-time=14d --vacuum-size=200M`, `flatpak uninstall --unused`, `systemd-tmpfiles --clean`, coredump >7 hari, Docker dangling image/build cache >7 hari.
 
 Pemakaian manual:
@@ -143,7 +143,7 @@ Solusi: tag udev `mutter-device-preferred-primary` di DRM card NVIDIA. Mutter 51
 
 - **DNF**: `alacritty`, `zsh`, `fzf`, `ripgrep`, `bat`, `eza`, `htop`, `tmux`, `jq`, `tree`, `git`, `gh`, `gcc-c++`, `make`, `python3` (+ `pip`, `devel`), `nodejs`, `gdb`, `dkms`, `kernel-devel`, `vercel-geist-fonts`, `vercel-geist-mono-fonts`, `gnome-tweaks`, `sassc`, `librsvg2`, `vlc`, `mpv`, `ffmpeg`, `bleachbit`, `baobab`, `brightnessctl`, `thunderbird`, `libreoffice-writer/calc/impress`, `sqlitebrowser`, `evince`, `pavucontrol`, `wireshark`, `nmap`, `tcpdump`, `aria2`, `flatpak`, `hostapd`, `dnsmasq`, `thermald`, `smartmontools`, `nvme-cli`, `compsize`, `btrfs-progs`, `docker-ce` (+ `buildx`, `compose`)
 - **Flatpak (Flathub)**: Spotify, Obsidian, Discord, ProtonVPN, qbz, Extension Manager, EasyEffects, OBS Studio, Gear Lever
-- **Official Installers / Repos**: Brave Browser, Visual Studio Code, Zed IDE, Hermes Agent
+- **Official Installers / Repos**: Visual Studio Code, Zed IDE, Hermes Agent
 - **Global npm (via NVM LTS)**: `@anthropic-ai/claude-code`, `@openai/codex`, `cline`, `omniroute`, `opencode-ai`, `9router`, `@kilocode/cli`, `@tencent-ai/codebuddy-code`, `@ast-grep/cli`, `@nestjs/cli`, `corepack`, `pnpm`, `repomix`
 - **Manual / AppImage**: Orca IDE (`~/AppImages/orca.appimage` via Gear Lever), Antigravity (`/opt/antigravity`)
 
