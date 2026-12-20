@@ -26,7 +26,6 @@ FONT_SPECS = [
     ("geist_regular_18.pf2",  GEIST_DIR / "Geist-Regular.otf",  "Geist Regular",  18),
     ("geist_mono_14.pf2",     GEIST_MONO_DIR / "GeistMono-Regular.otf", "Geist Mono", 14),
     ("geist_mono_13.pf2",     GEIST_MONO_DIR / "GeistMono-Regular.otf", "Geist Mono", 13),
-    ("geist_mono_12.pf2",     GEIST_MONO_DIR / "GeistMono-Regular.otf", "Geist Mono", 12),
 ]
 
 
@@ -119,15 +118,25 @@ def build_solid_9slice(prefix: str, color: tuple[int, int, int, int]):
 
 
 def build_dividers():
-    # Top accent divider: 1120x1 — 64px white rule + 1056px #2E2E2E hairline
-    div = Image.new("RGBA", (1120, 1), (46, 46, 46, 255))
-    for x in range(64):
-        div.putpixel((x, 0), (255, 255, 255, 255))
-    div.save(THEME_DIR / "divider_top.png")
-    old_bot = THEME_DIR / "divider_bottom.png"
-    if old_bot.exists():
-        old_bot.unlink()
-    print("  [ui]   divider_top.png (1120px)")
+    # Single uniform 1x1 #262626 hairline (scales cleanly across any resolution;
+    # no white accent stub that could be mistaken for a progress bar).
+    Image.new("RGBA", (1, 1), (38, 38, 38, 255)).save(THEME_DIR / "divider_line.png")
+    for obsolete in ("divider_top.png", "divider_bottom.png", "divider_accent.png", "geist_mono_12.pf2"):
+        p = THEME_DIR / obsolete
+        if p.exists():
+            p.unlink()
+    print("  [ui]   divider_line.png (1x1 uniform hairline)")
+
+
+def cleanup_progress_assets():
+    """Remove unused countdown progress bar assets (seconds-only countdown)."""
+    removed = 0
+    for prefix in ("progress_bar", "progress_highlight"):
+        for p in THEME_DIR.glob(f"{prefix}_*.png"):
+            p.unlink()
+            removed += 1
+    if removed:
+        print(f"  [ui]   removed {removed} unused progress_bar PNGs")
 
 
 ICON_INK = (240, 240, 240, 255)  # #F0F0F0 crisp white glyph inside dark monochrome badge
@@ -307,27 +316,26 @@ def write_theme_txt(font_names: dict[str, str]):
     f_item  = font_names["geist_regular_18.pf2"]
     f_mono  = font_names["geist_mono_14.pf2"]
     f_hint  = font_names["geist_mono_13.pf2"]
-    f_small = font_names["geist_mono_12.pf2"]
 
-    content = f"""# Mono Minimal — Clean Black & White GRUB2 Theme
-# Designed for Fedora + Windows Dual Boot (1920x1080 responsive)
+    content = f"""# Mono Minimal — Full-Screen Black & White GRUB2 Theme
+# Designed for Fedora + Windows Dual Boot (responsive full-screen layout)
 
 title-text: ""
 desktop-color: "#000000"
 
 terminal-font: "{f_mono}"
 terminal-box: "terminal_box_*.png"
-terminal-left: "10%"
-terminal-top: "12%"
-terminal-width: "80%"
-terminal-height: "76%"
+terminal-left: "3%"
+terminal-top: "5%"
+terminal-width: "94%"
+terminal-height: "90%"
 terminal-border: "0"
 
-# --- Main Title ---
+# --- Main Title (Top-Left) ---
 + label {{
-    left = 50%-560
-    top = 50%-224
-    width = 1120
+    left = 48
+    top = 48
+    width = 100%-360
     height = 38
     align = "left"
     font = "{f_title}"
@@ -335,21 +343,34 @@ terminal-border: "0"
     text = "Select Operating System"
 }}
 
-# --- Top Swiss Accent Hairline ---
-+ image {{
-    left = 50%-560
-    top = 50%-174
-    width = 1120
-    height = 1
-    file = "divider_top.png"
+# --- Auto-Boot Countdown (Top-Right, seconds only) ---
++ label {{
+    id = "__timeout__"
+    left = 100%-348
+    top = 61
+    width = 300
+    height = 24
+    align = "right"
+    font = "{f_mono}"
+    color = "#A8A8A8"
+    text = "AUTO-BOOT IN %ds"
 }}
 
-# --- Boot Menu ---
+# --- Top Hairline Divider (Full Width) ---
++ image {{
+    left = 48
+    top = 102
+    width = 100%-96
+    height = 1
+    file = "divider_line.png"
+}}
+
+# --- Boot Menu (Full Width & Height so all options stay visible) ---
 + boot_menu {{
-    left = 50%-560
-    top = 50%-148
-    width = 1120
-    height = 302
+    left = 48
+    top = 124
+    width = 100%-96
+    height = 100%-196
 
     item_font = "{f_item}"
     item_color = "#8A8A8A"
@@ -359,9 +380,9 @@ terminal-border: "0"
     icon_width = 28
     icon_height = 28
     item_icon_space = 16
-    item_height = 54
+    item_height = 52
     item_padding = 8
-    item_spacing = 8
+    item_spacing = 6
 
     selected_item_pixmap_style = "select_*.png"
 
@@ -370,39 +391,13 @@ terminal-border: "0"
     scrollbar_thumb = "scrollbar_thumb_*.png"
 }}
 
-# --- Auto-Boot Countdown Label ---
-+ label {{
-    id = "__timeout__"
-    left = 50%-560
-    top = 50%+178
-    width = 1120
-    height = 20
-    align = "left"
-    font = "{f_small}"
-    color = "#909090"
-    text = "AUTO-BOOT IN %ds"
-}}
-
-# --- Minimal 2px Linear Progress Bar ---
-+ progress_bar {{
-    id = "__timeout__"
-    left = 50%-560
-    top = 50%+204
-    width = 1120
-    height = 2
-    show_text = false
-    text = ""
-    bar_style = "progress_bar_*.png"
-    highlight_style = "progress_highlight_*.png"
-}}
-
 # --- Bottom Key Hints ---
 + label {{
-    left = 50%-560
-    top = 100%-56
-    width = 1120
+    left = 48
+    top = 100%-52
+    width = 100%-96
     height = 22
-    align = "center"
+    align = "left"
     font = "{f_hint}"
     color = "#7D7D7D"
     text = "[↑↓] SELECT     [ENTER] BOOT     [E] EDIT     [C] CONSOLE"
@@ -410,6 +405,34 @@ terminal-border: "0"
 """
     (THEME_DIR / "theme.txt").write_text(content, encoding="utf-8")
     print("  [cfg]  theme.txt written")
+
+
+def validate_theme(font_names: dict[str, str]):
+    """Verify every font name, image, and 9-slice reference in theme.txt exists."""
+    import re
+
+    txt = (THEME_DIR / "theme.txt").read_text(encoding="utf-8")
+    valid_fonts = set(font_names.values())
+    for m in re.finditer(r'(?:^|\s)(?:terminal-font|item_font|selected_item_font|font)\s*[:=]\s*"([^"]+)"', txt):
+        fname = m.group(1)
+        if fname not in valid_fonts:
+            raise RuntimeError(f"Font {fname!r} in theme.txt not found in generated .pf2 fonts: {valid_fonts}")
+
+    for m in re.finditer(r'(?:file|terminal-box|selected_item_pixmap_style|scrollbar_thumb)\s*[:=]\s*"([^"]+)"', txt):
+        ref = m.group(1)
+        if "*" in ref:
+            for suffix in ("nw", "n", "ne", "w", "c", "e", "sw", "s", "se"):
+                p = THEME_DIR / ref.replace("*", suffix)
+                if not p.is_file():
+                    raise RuntimeError(f"Missing 9-slice asset: {p}")
+        else:
+            p = THEME_DIR / ref
+            if not p.is_file():
+                raise RuntimeError(f"Missing theme asset: {p}")
+
+    if "progress_bar" in txt:
+        raise RuntimeError("progress_bar should not be present in theme.txt")
+    print("  [chk]  all fonts, images, and 9-slice assets verified")
 
 
 def draw_9slice_on(canvas: Image.Image, prefix: str, x: int, y: int, w: int, h: int):
@@ -433,7 +456,7 @@ def draw_9slice_on(canvas: Image.Image, prefix: str, x: int, y: int, w: int, h: 
 
 
 def render_preview():
-    """Render a pixel-faithful 1920x1080 preview using the exact generated theme assets."""
+    """Render a pixel-faithful 1920x1080 full-screen preview using the exact generated theme assets."""
     W, H = 1920, 1080
     img = Image.new("RGBA", (W, H), (0, 0, 0, 255))
     d = ImageDraw.Draw(img)
@@ -441,32 +464,35 @@ def render_preview():
     f_title = ImageFont.truetype(str(GEIST_DIR / "Geist-SemiBold.otf"), 28)
     f_sel   = ImageFont.truetype(str(GEIST_DIR / "Geist-Medium.otf"), 18)
     f_item  = ImageFont.truetype(str(GEIST_DIR / "Geist-Regular.otf"), 18)
+    f_mono  = ImageFont.truetype(str(GEIST_MONO_DIR / "GeistMono-Regular.otf"), 14)
     f_hint  = ImageFont.truetype(str(GEIST_MONO_DIR / "GeistMono-Regular.otf"), 13)
-    f_small = ImageFont.truetype(str(GEIST_MONO_DIR / "GeistMono-Regular.otf"), 12)
 
-    cx, cy = W // 2, H // 2
-    col_x = cx - 560
-    col_w = 1120
+    margin_x = 48
+    col_x = margin_x
+    col_w = W - 2 * margin_x
 
-    # Title
-    d.text((col_x, cy - 224), "Select Operating System", font=f_title, fill=(255, 255, 255, 255))
+    # Header: Title (left) + Seconds-only countdown (right)
+    d.text((col_x, 48), "Select Operating System", font=f_title, fill=(255, 255, 255, 255))
+    countdown = "AUTO-BOOT IN 4s"
+    cw = d.textlength(countdown, font=f_mono)
+    d.text((col_x + col_w - cw, 61), countdown, font=f_mono, fill=(168, 168, 168, 255))
 
-    # Top divider
-    div_top = Image.open(THEME_DIR / "divider_top.png").convert("RGBA")
-    img.alpha_composite(div_top, (col_x, cy - 174))
+    # Top divider: uniform full-width #262626 hairline
+    d.rectangle([col_x, 102, col_x + col_w - 1, 102], fill=(38, 38, 38, 255))
 
-    # Boot menu items (realistic Fedora 45 + full 32-char rescue ID + Windows 11)
+    # Boot menu items (all 6 realistic entries visible simultaneously without scrolling)
     entries = [
-        ("fedora.png",  "Fedora Linux (7.3.4-300.fc45.x86_64) 45 (Workstation Edition)", True),
-        ("fedora.png",  "Fedora Linux (7.3.1-300.fc45.x86_64) 45 (Workstation Edition)", False),
+        ("fedora.png",  "Fedora Linux (7.3.6-300.fc45.x86_64) 45 (Workstation Edition)", True),
+        ("fedora.png",  "Fedora Linux (7.3.4-300.fc45.x86_64) 45 (Workstation Edition)", False),
+        ("fedora.png",  "Fedora Linux (7.2.11-300.fc45.x86_64) 45 (Workstation Edition)", False),
         ("fedora.png",  "Fedora Linux (0-rescue-8f4a2b1c9d3e7a6b5c4d3e2f1a0b9c8d) 45 (Workstation Edition)", False),
         ("windows.png", "Windows Boot Manager (on /dev/nvme0n1p1)", False),
         ("efi.png",     "UEFI Firmware Settings", False),
     ]
 
-    menu_y = cy - 148
-    item_h = 54
-    item_sp = 8
+    menu_y = 124 + 8  # top + item_padding
+    item_h = 52
+    item_sp = 6
     pad_left = 8 + 8  # select_w (8) + item_padding (8) = 16px
 
     for i, (icon_file, label, selected) in enumerate(entries):
@@ -484,18 +510,9 @@ def render_preview():
         ty = iy + (item_h - th) // 2 - bbox[1]
         d.text((col_x + pad_left + 28 + 16, ty), label, font=font, fill=color)
 
-    # Timeout label
-    d.text((col_x, cy + 178), "AUTO-BOOT IN 4s", font=f_small, fill=(144, 144, 144, 255))
-
-    # Progress bar (at 80% remaining for 4s of 5s)
-    bar_y = cy + 204
-    d.rectangle([col_x, bar_y, col_x + col_w, bar_y + 1], fill=(46, 46, 46, 255))
-    d.rectangle([col_x, bar_y, col_x + int(col_w * 0.80), bar_y + 1], fill=(255, 255, 255, 255))
-
-    # Footer hints
+    # Footer hints (left-aligned, full screen)
     hints = "[↑↓] SELECT     [ENTER] BOOT     [E] EDIT     [C] CONSOLE"
-    hw = d.textlength(hints, font=f_hint)
-    d.text((cx - hw / 2, H - 56), hints, font=f_hint, fill=(125, 125, 125, 255))
+    d.text((col_x, H - 52), hints, font=f_hint, fill=(125, 125, 125, 255))
 
     preview_path = ROOT / "preview.png"
     img.convert("RGB").save(preview_path)
@@ -504,16 +521,16 @@ def render_preview():
 
 def main():
     THEME_DIR.mkdir(parents=True, exist_ok=True)
-    print("Building Mono Minimal GRUB2 Theme...")
+    print("Building Mono Minimal GRUB2 Theme (Full-Screen)...")
     font_names = build_fonts()
     build_selection_box()
     build_terminal_box()
-    build_solid_9slice("progress_bar", (46, 46, 46, 255))
-    build_solid_9slice("progress_highlight", (255, 255, 255, 255))
+    cleanup_progress_assets()
     build_solid_9slice("scrollbar_thumb", (64, 64, 64, 255))
     build_dividers()
     build_icons()
     write_theme_txt(font_names)
+    validate_theme(font_names)
     render_preview()
     print("Done.")
 
